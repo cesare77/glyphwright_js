@@ -1,0 +1,28 @@
+INSTRUCTION
+-: vuoto
+b: blocco di cristallo
+s: blocco di pietra
+k: sigillo
+d: portale
+p: eroe
+h: spirito (wisp)
+f: fiamma (ember)
+o: golem (brute)
+w: mago rivale (hexer)
+END_INSTRUCTION
+name:Il primo glifo
+time:10000
+map:
+---------------
+------------d--
+----------sss--
+---------------
+-------bbb-----
+-h-------------
+---k-----------
+--sss----------
+---------f-----
+-------bbbb----
+---------------
+-p-------------
+end_map
