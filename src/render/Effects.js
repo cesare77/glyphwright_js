@@ -1,4 +1,5 @@
-// Porting di video/VisualEffect.java: scintille, nuvole di comparsa, stella sigillo->portale.
+// Porting di video/VisualEffect.java: scintille, nuvole di comparsa, stella sigillo->portale,
+// cerchio di stelle che si chiude sul sigillo.
 import { ART } from '../art/atlas.js';
 import { COLS, ROWS } from '../config.js';
 
@@ -21,6 +22,15 @@ const MAX_STAR_EFFECT = 2;
 const MAX_KEY_DOOR_COUNT = 64;
 const STAR_SHINE_CYCLE = 5;
 const KEY_DOOR_CYCLE = 5;
+
+// Cerchio di stelle. In Java c'erano solo le costanti (starsSize, MaxStarRotationCount,
+// starRotationCycle) e l'array stars[], senza il codice che li usasse: l'effetto e' nuovo.
+const STARS_SIZE = 16;               // stelle nel cerchio
+const MAX_STAR_ROTATION_COUNT = 64;  // tick per chiudere il cerchio
+const STAR_ROTATION_RADIUS = 336;    // raggio iniziale in pixel (7 caselle)
+// Rotazione a ogni tick: un giro e mezzo mentre il cerchio si chiude. Non deve essere
+// un multiplo della distanza tra due stelle (2*PI/16), altrimenti il cerchio sembra fermo.
+const STAR_ROTATION_STEP = (Math.PI * 3) / MAX_STAR_ROTATION_COUNT;
 
 export class Effects {
   constructor(level) {
@@ -49,6 +59,10 @@ export class Effects {
     this.xTarget = 0;
     this.yTarget = 0;
     this.star = { x: 0, y: 0 };
+    this.effectStarRotation = false;
+    this.effectStarRotationCounter = 0;
+    this.starRotationAngle = 0;
+    this.stars = Array.from({ length: STARS_SIZE }, () => ({ x: 0, y: 0 }));
     this.currentImage = 0;
     this.currentEffect = 0;
     this.i_effect = 0;
@@ -59,6 +73,11 @@ export class Effects {
 
   draw(ctx) {
     if (!this.isVisible()) return;
+    if (this.isStarRotationEffect()) {
+      const img = ART.fx?.[FX.littleStar]?.[this.currentImage];
+      if (img) for (const s of this.stars) ctx.drawImage(img, s.x, s.y);
+      return;
+    }
     const img = ART.fx?.[this.currentEffect]?.[this.currentImage];
     if (img) ctx.drawImage(img, this.x_effect, this.y_effect);
   }
@@ -100,6 +119,49 @@ export class Effects {
     this.setVisible();
   }
   setNotStarShine() { this.starShineFlag = false; this.setNotVisible(); }
+
+  /** Sedici stelle in cerchio attorno a (x, y) che ruotano e si stringono fino al centro. */
+  setStarRotationEffect(x, y) {
+    this.resetCounter();
+    this.xTarget = x;
+    this.yTarget = y;
+    this.effectStarRotation = true;
+    this.effectStarRotationCounter = 0;
+    this.starRotationAngle = 0;
+    this.currentEffect = FX.littleStar;
+    this.currentImage = 0;
+    this.placeStars();
+    this.setVisible();
+  }
+  setNotStarRotationEffect() {
+    this.effectStarRotation = false;
+    this.effectStarRotationCounter = 0;
+    this.setNotVisible();
+  }
+
+  placeStars() {
+    const left = 1 - this.effectStarRotationCounter / MAX_STAR_ROTATION_COUNT;
+    const r = STAR_ROTATION_RADIUS * left;
+    for (let k = 0; k < STARS_SIZE; k++) {
+      const a = this.starRotationAngle + (k / STARS_SIZE) * Math.PI * 2;
+      this.stars[k].x = Math.round(this.xTarget + Math.cos(a) * r);
+      this.stars[k].y = Math.round(this.yTarget + Math.sin(a) * r);
+    }
+  }
+
+  starRotation() {
+    this.effectStarRotationCounter++;
+    this.starRotationAngle += STAR_ROTATION_STEP;
+    // Le stelle scintillano come quella che va dal portale al sigillo
+    this.utilityCounter = this.utilityCounter % KEY_DOOR_CYCLE;
+    if (this.utilityCounter === 0) {
+      this.currentImage = this.imageCounter % MAX_STAR_EFFECT;
+      this.imageCounter++;
+    }
+    this.utilityCounter++;
+    if (this.effectStarRotationCounter >= MAX_STAR_ROTATION_COUNT) this.setNotStarRotationEffect();
+    else this.placeStars();
+  }
 
   setNuvolaKey(sprite) {
     this.effectNuvolaKey = true;
@@ -169,6 +231,7 @@ export class Effects {
   isOnDoorEffect() { return this.doorEffectFlag; }
   isStarShine() { return this.starShineFlag; }
   isKeyDoorEffect() { return this.effectKeyDoor; }
+  isStarRotationEffect() { return this.effectStarRotation; }
   isDownEffect() { return this.effectDown; }
   isLeftEffect() { return this.effectLeft; }
   isRightEffect() { return this.effectRight; }
@@ -182,7 +245,7 @@ export class Effects {
     return this.isBonusEffect() || this.isDownEffect() || this.isLeftEffect() ||
       this.isNuvolaKeyEffect() || this.isNuvolaPlayerEffect() || this.isRightEffect() ||
       this.isSpriteLeftEffect() || this.isSpriteRightEffect() || this.isKeyDoorEffect() ||
-      this.isStarShine() || this.isOnDoorEffect() || this.isOnKeyEffect();
+      this.isStarRotationEffect() || this.isStarShine() || this.isOnDoorEffect() || this.isOnKeyEffect();
   }
 
   updateSpriteEffect() {
@@ -190,6 +253,7 @@ export class Effects {
     else if (this.isLeftEffect()) this.leftEffect();
     else if (this.isRightEffect()) this.rightEffect();
     else if (this.isKeyDoorEffect()) this.keyDoorEffect();
+    else if (this.isStarRotationEffect()) this.starRotation();
     else if (this.isStarShine()) this.starShine();
     else if (this.isNuvolaKeyEffect()) this.nuvolaKey();
     else if (this.isNuvolaPlayerEffect()) this.nuvolaPlayer();

@@ -115,4 +115,28 @@ describe('simulazione', () => {
     }
     expect(game.screen).toBe(SCREEN.GAME_OVER);
   });
+
+  it('nella presentazione il cerchio di stelle si chiude sul sigillo', () => {
+    const { game, press } = makeGame();
+    press('Enter', true); game.tick(); press('Enter', false);
+    const fx = game.effect;
+    let seen = false;
+    let ticks = 0;
+    let lastRadius = Infinity;
+    for (let k = 0; k < 2000 && game.startPresentation; k++) {
+      game.tick();
+      if (fx.isStarRotationEffect()) {
+        seen = true;
+        ticks++;
+        const key = game.level.key;
+        const r = Math.max(...fx.stars.map((st) => Math.hypot(st.x - key.getX(), st.y - key.getY())));
+        expect(r).toBeLessThanOrEqual(lastRadius + 1);
+        lastRadius = r;
+      }
+    }
+    expect(seen).toBe(true);
+    expect(ticks).toBe(63);
+    expect(lastRadius).toBeLessThan(10);
+    expect(game.level.key.isVisible()).toBe(true);
+  });
 });

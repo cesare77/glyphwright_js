@@ -15,6 +15,8 @@ export const CANVAS_W = 768;
 export const CANVAS_H = 672;
 
 export const FPS = 60;
+// Durata di un tick: in Java era `1000/60` tra interi, cioe' 16 ms (62,5 tick al secondo)
+export const TICK_MS = Math.trunc(1000 / FPS);
 export const START_LIVES = 3;
 
 // Tasti (KeyboardEvent.code)

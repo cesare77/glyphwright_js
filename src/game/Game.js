@@ -144,23 +144,27 @@ export class Game {
       this.presentationStep++;
       sfx.play('sigil');
     } else if (s === 2 && !effect.isKeyDoorEffect()) {
+      // Cerchio di stelle che si chiude dove apparira' il sigillo
+      effect.setStarRotationEffect(level.key.getX(), level.key.getY());
+      this.presentationStep++;
+    } else if (s === 3 && !effect.isStarRotationEffect()) {
       sfx.stop('sigil');
       effect.setStarShine(level.key.getX(), level.key.getY());
       this.presentationStep++;
-    } else if (s === 3 && !effect.isStarShine()) {
+    } else if (s === 4 && !effect.isStarShine()) {
       level.key.setVisible();
       effect.setNuvolaKey(level.key);
       this.presentationStep++;
-    } else if (s === 4 && !effect.isNuvolaKeyEffect()) {
+    } else if (s === 5 && !effect.isNuvolaKeyEffect()) {
       effect.setNuvolaPlayer(player);
       sfx.play('appear');
       this.presentationStep++;
-    } else if (s === 5 && !effect.isNuvolaPlayerEffect()) {
+    } else if (s === 6 && !effect.isNuvolaPlayerEffect()) {
       level.setVisibleElement();
       player.setVisible();
       this.setWait(30);
       this.presentationStep++;
-    } else if (s === 6 && !this.isWaiting()) {
+    } else if (s === 7 && !this.isWaiting()) {
       this.startPresentation = false;
       level.setVisibleEnemy();
     }

@@ -1,10 +1,10 @@
-// Avvio: crea grafica, input, gioco e il loop a passo fisso (60 tick al secondo).
+// Avvio: crea grafica, input, gioco e il loop a passo fisso (16 ms a tick, come in Java).
 import { buildArt } from './art/SpriteFactory.js';
 import { Input } from './input/Input.js';
 import { Game } from './game/Game.js';
 import { Renderer } from './render/Renderer.js';
 import { sfx } from './audio/Sfx.js';
-import { FPS } from './config.js';
+import { TICK_MS } from './config.js';
 import { LEVELS } from './levels/index.js';
 
 buildArt();
@@ -28,7 +28,7 @@ if (params.has('start') || params.has('level')) {
   for (let k = 0; k < ticks; k++) game.tick();
 }
 
-const STEP = 1000 / FPS;
+const STEP = TICK_MS;
 let last = performance.now();
 let acc = 0;
 

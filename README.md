@@ -50,7 +50,7 @@ livello N, `?ticks=N` fa avanzare la simulazione di N tick.
 | immagini PNG | `src/art/SpriteFactory.js` (pixel-art generata) |
 
 I due thread Java (logica e disegno) sono diventati un solo loop `requestAnimationFrame`
-a passo fisso di 60 tick al secondo. La logica conta i frame come in Java, quindi
+a passo fisso di 16 ms (62,5 tick al secondo, come il `1000/60` intero di Java). La logica conta i frame come in Java, quindi
 velocità e tempi delle animazioni sono gli stessi.
 
 ## Differenze rispetto all'originale Java
@@ -86,3 +86,8 @@ h  spirito (wisp)   f  fiamma (ember)        o  golem (brute)   w  mago rivale (
 
 `time:` è il bonus iniziale (multiplo di 10): scende di 10 ogni 6 tick, cioè 100
 unità al secondo.
+- **Cerchio di stelle**: in Java `VisualEffect` dichiarava 16 stelle (`stars[]`,
+  `MaxStarRotationCount = 64`, `starRotationCycle = 4`) ma l'effetto non era mai stato
+  scritto. Ora, all'inizio del livello, dopo la stella che va dal portale al sigillo, 16 stelle
+  in un cerchio di 7 caselle di raggio ruotano e si chiudono in 64 tick nel punto dove
+  appare il sigillo.
